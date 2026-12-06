@@ -1,0 +1,12 @@
+{
+  "checks": 39,
+  "passed": true,
+  "browser": "Chromium headless",
+  "realHostValidated": false,
+  "scope": "browser UI plus explicitly mocked miniTool calls",
+  "screenshots": [
+    "previews/desktop.png",
+    "previews/mobile.png",
+    "previews/discovery.png"
+  ]
+}

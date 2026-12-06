@@ -1,0 +1,103 @@
+{
+  "seed": 20261206,
+  "players": 1000,
+  "drawsPerPlayer": 300,
+  "exactRandomBucketsChecked": 60000,
+  "policy": "始终选择最高解锁区域，立即出售，资金不足时使用免费委托；委托按冷却推进模拟时钟。",
+  "stages": [
+    {
+      "stage": "街角旧物",
+      "cost": 1000,
+      "expectedValue": 964,
+      "returnRatio": 0.964,
+      "expectedReputation": 15.44,
+      "profitChancePercent": 25
+    },
+    {
+      "stage": "光影档案",
+      "cost": 5000,
+      "expectedValue": 4820,
+      "returnRatio": 0.964,
+      "expectedReputation": 61.76,
+      "profitChancePercent": 25
+    },
+    {
+      "stage": "音乐密室",
+      "cost": 20000,
+      "expectedValue": 19280,
+      "returnRatio": 0.964,
+      "expectedReputation": 231.6,
+      "profitChancePercent": 25
+    },
+    {
+      "stage": "艺术藏室",
+      "cost": 100000,
+      "expectedValue": 96400,
+      "returnRatio": 0.964,
+      "expectedReputation": 926.4,
+      "profitChancePercent": 25
+    },
+    {
+      "stage": "宝石秘库",
+      "cost": 500000,
+      "expectedValue": 482000,
+      "returnRatio": 0.964,
+      "expectedReputation": 3860,
+      "profitChancePercent": 25
+    },
+    {
+      "stage": "星际珍藏",
+      "cost": 2000000,
+      "expectedValue": 1928000,
+      "returnRatio": 0.964,
+      "expectedReputation": 15440,
+      "profitChancePercent": 25
+    }
+  ],
+  "unlocks": [
+    {
+      "stage": "街角旧物",
+      "reached": 1000,
+      "p10": 1,
+      "median": 1,
+      "p90": 1
+    },
+    {
+      "stage": "光影档案",
+      "reached": 1000,
+      "p10": 15,
+      "median": 15,
+      "p90": 15
+    },
+    {
+      "stage": "音乐密室",
+      "reached": 1000,
+      "p10": 40,
+      "median": 40,
+      "p90": 40
+    },
+    {
+      "stage": "艺术藏室",
+      "reached": 1000,
+      "p10": 80,
+      "median": 80,
+      "p90": 80
+    },
+    {
+      "stage": "宝石秘库",
+      "reached": 1000,
+      "p10": 140,
+      "median": 140,
+      "p90": 140
+    },
+    {
+      "stage": "星际珍藏",
+      "reached": 1000,
+      "p10": 220,
+      "median": 220,
+      "p90": 220
+    }
+  ],
+  "commissionMedian": 4,
+  "commissionP90": 8
+}

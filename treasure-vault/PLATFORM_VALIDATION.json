@@ -1,0 +1,87 @@
+{
+  "passed": true,
+  "count": 20,
+  "realHostValidated": false,
+  "cases": [
+    {
+      "name": "旧本机存档升级后保留金币、库存和声望",
+      "passed": true
+    },
+    {
+      "name": "首次云备份与重复点击不重复建档",
+      "passed": true
+    },
+    {
+      "name": "同账号换设备恢复完整未拆封箱子",
+      "passed": true
+    },
+    {
+      "name": "本机和账号档案不同时保留两份并明确恢复",
+      "passed": true
+    },
+    {
+      "name": "已提交但返回 UNKNOWN 时查询确认且只写一次",
+      "passed": true
+    },
+    {
+      "name": "写入结果未知时重启和再次点击均不重发",
+      "passed": true
+    },
+    {
+      "name": "延迟落库后可核对成功并继续备份",
+      "passed": true
+    },
+    {
+      "name": "2004 业务错误通过查询确认已经完成的写入",
+      "passed": true
+    },
+    {
+      "name": "逐项 FAILED 保留本机且允许稍后重试",
+      "passed": true
+    },
+    {
+      "name": "读云失败不会被当作无存档而自动创建",
+      "passed": true
+    },
+    {
+      "name": "云存储未授权时本机保存继续工作",
+      "passed": true
+    },
+    {
+      "name": "重复云档和损坏云档均保持原档",
+      "passed": true
+    },
+    {
+      "name": "其他设备更新后禁止用旧进度覆盖",
+      "passed": true
+    },
+    {
+      "name": "连续游玩仍按第一笔待备份修改的时限落云",
+      "passed": true
+    },
+    {
+      "name": "排行榜只提交有效成绩并合并 30 秒内更新",
+      "passed": true
+    },
+    {
+      "name": "榜单结果缓存并在未授权时关闭入口",
+      "passed": true
+    },
+    {
+      "name": "已存在但为空的本机档案保持原样并报告读取失败",
+      "passed": true
+    },
+    {
+      "name": "云档恢复的本机写入未确认时停止启动",
+      "passed": true
+    },
+    {
+      "name": "成绩提交没有有效响应时保持未同步状态",
+      "passed": true
+    },
+    {
+      "name": "不完整的云档分页结果不会触发建档或覆盖",
+      "passed": true
+    }
+  ]
+}
