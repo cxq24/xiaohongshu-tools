@@ -76,8 +76,17 @@ async function main() {
       returnByValue: true,
       awaitPromise: true,
     });
-    if (response.exceptionDetails)
-      throw new Error(JSON.stringify(response.exceptionDetails));
+    if (response.exceptionDetails) {
+      const page = await send("Runtime.evaluate", {
+        expression: "location.href + ' / ' + document.title",
+        returnByValue: true,
+      });
+      throw new Error(
+        JSON.stringify(response.exceptionDetails) +
+          " PAGE " +
+          page.result.value,
+      );
+    }
     return response.result.value;
   };
   const waitFor = async (expression) => {
@@ -127,7 +136,7 @@ async function main() {
   fs.mkdirSync(path.join(root, "previews"), { recursive: true });
   let capture = await send("Page.captureScreenshot", {
     format: "png",
-    captureBeyondViewport: true,
+    captureBeyondViewport: false,
   });
   fs.writeFileSync(
     path.join(root, "previews/desktop.png"),
@@ -204,6 +213,57 @@ async function main() {
     ),
     "all item visuals in collection",
   );
+  await evaluate(
+    `document.getElementById('filter-stage').value='stage-2'; document.getElementById('filter-stage').dispatchEvent(new Event('change'));`,
+  );
+  check(
+    await evaluate(
+      `document.querySelectorAll('.collection-card').length === 8`,
+    ),
+    "region filter selects the correct eight items",
+  );
+  await evaluate(
+    `document.getElementById('filter-rarity').value='hidden'; document.getElementById('filter-rarity').dispatchEvent(new Event('change'));`,
+  );
+  check(
+    await evaluate(
+      `document.querySelectorAll('.collection-card').length === 2 && document.querySelectorAll('.card-badge.legendary-item').length === 1`,
+    ),
+    "rarity filter includes both hidden grades",
+  );
+  await click('[data-stock-filter="stock"]');
+  check(
+    await evaluate(
+      `!document.getElementById('collection-empty').hidden && document.getElementById('collection-grid').hidden`,
+    ),
+    "empty inventory filter has a recovery state",
+  );
+  await click("#clear-filters");
+  check(
+    await evaluate(
+      `document.querySelectorAll('.collection-card').length === 48 && document.getElementById('filter-stage').value === 'all'`,
+    ),
+    "clear filters restores complete collection",
+  );
+  await click(".collection-card");
+  check(
+    await evaluate(
+      `document.body.style.overflow === 'hidden' && document.getElementById('sheet-title').textContent.length > 0`,
+    ),
+    "detail dialog names its content and locks background scroll",
+  );
+  await send("Input.dispatchKeyEvent", {
+    type: "keyDown",
+    key: "Escape",
+    code: "Escape",
+    windowsVirtualKeyCode: 27,
+  });
+  check(
+    await evaluate(
+      `!document.getElementById('detail-dialog').open && document.body.style.overflow === '' && document.activeElement.classList.contains('collection-card')`,
+    ),
+    "escape closes detail and restores focus to its card",
+  );
   await click('[data-view="explore"]');
   await click("#commission-button");
   await waitFor(`document.getElementById('commission-button').disabled`);
@@ -222,10 +282,16 @@ async function main() {
     await evaluate(`document.documentElement.scrollWidth <= innerWidth`),
     "mobile has no horizontal page overflow",
   );
+  check(
+    await evaluate(
+      `document.getElementById('buy-button').getBoundingClientRect().bottom < document.querySelector('.main-nav').getBoundingClientRect().top`,
+    ),
+    "mobile purchase action is visible above bottom navigation",
+  );
   await evaluate(`document.getElementById('toast').hidden = true`);
   capture = await send("Page.captureScreenshot", {
     format: "png",
-    captureBeyondViewport: true,
+    captureBeyondViewport: false,
   });
   fs.writeFileSync(
     path.join(root, "previews/mobile.png"),
@@ -262,6 +328,30 @@ async function main() {
       touchPoints: [],
     });
   };
+  await send("Input.dispatchTouchEvent", {
+    type: "touchStart",
+    touchPoints: [{ x: position.x - 20, y: position.y }],
+  });
+  await send("Input.dispatchTouchEvent", {
+    type: "touchMove",
+    touchPoints: [{ x: position.x + 15, y: position.y }],
+  });
+  check(
+    await evaluate(
+      `document.getElementById('seal-strip').style.transform !== '' && Number(document.getElementById('interaction-meter').getAttribute('aria-valuenow')) > 0`,
+    ),
+    "seal strip follows touch and displays progress",
+  );
+  await send("Input.dispatchTouchEvent", {
+    type: "touchCancel",
+    touchPoints: [],
+  });
+  check(
+    await evaluate(
+      `document.getElementById('seal-strip').style.transform === '' && document.getElementById('interaction-meter').getAttribute('aria-valuenow') === '0'`,
+    ),
+    "cancelled seal gesture resets without opening",
+  );
   await touch([
     position.x - 60,
     position.x - 20,
@@ -275,11 +365,11 @@ async function main() {
     (await saved()).pending.phase === "dust",
     "touch gesture unseals chest",
   );
-  const dust = await evaluate(
-    `(() => { const box = document.getElementById('dust-canvas').getBoundingClientRect(); return {x: box.x+box.width/2, y:box.y+box.height/2}; })()`,
-  );
   for (const dy of [-65, -30, 5, 40, 75]) {
     if ((await saved()).pending.phase !== "dust") break;
+    const dust = await evaluate(
+      `(() => { const box = document.getElementById('dust-canvas').getBoundingClientRect(); return {x: box.x+box.width/2, y:box.y+box.height/2}; })()`,
+    );
     await touch(
       [dust.x - 85, dust.x - 35, dust.x + 35, dust.x + 85],
       dust.y + dy,
@@ -293,7 +383,7 @@ async function main() {
       );
       capture = await send("Page.captureScreenshot", {
         format: "png",
-        captureBeyondViewport: true,
+        captureBeyondViewport: false,
       });
       fs.writeFileSync(
         path.join(root, "previews/wiping.png"),
@@ -308,10 +398,22 @@ async function main() {
     (await saved()).openCount === 2,
     "touch rubbing appraises exactly once",
   );
+  check(
+    await evaluate(
+      `document.getElementById('reward-value').textContent.length > 0 && document.getElementById('reward-reputation').textContent.startsWith('+')`,
+    ),
+    "appraisal prominently shows value and reputation",
+  );
+  check(
+    await evaluate(
+      `document.getElementById('actions').getBoundingClientRect().bottom <= document.querySelector('.main-nav').getBoundingClientRect().top - 8`,
+    ),
+    "appraisal actions are kept above bottom navigation",
+  );
   await sleep(650);
   capture = await send("Page.captureScreenshot", {
     format: "png",
-    captureBeyondViewport: true,
+    captureBeyondViewport: false,
   });
   fs.writeFileSync(
     path.join(root, "previews/discovery.png"),
@@ -324,6 +426,102 @@ async function main() {
     "keeping item retains sellable stock",
   );
   await send("Emulation.setTouchEmulationEnabled", { enabled: false });
+
+  await click('[data-view="collection"]');
+  await sleep(250);
+  await evaluate(`document.getElementById('toast').hidden = true`);
+  capture = await send("Page.captureScreenshot", {
+    format: "png",
+    captureBeyondViewport: false,
+  });
+  fs.writeFileSync(
+    path.join(root, "previews/collection.png"),
+    Buffer.from(capture.data, "base64"),
+  );
+  await evaluate(`(() => {
+    const progress = JSON.parse(localStorage.getItem('collector-vault-v1'));
+    const id = Object.keys(progress.inventory).find(id => progress.inventory[id].stock > 0);
+    const item = TreasureCatalog.items.find(item => item.id === id);
+    Array.from(document.querySelectorAll('.collection-card')).find(card => card.getAttribute('aria-label').startsWith(item.name + '，')).click();
+  })()`);
+  await sleep(300);
+  check(
+    await evaluate(
+      `Math.abs(document.getElementById('detail-dialog').getBoundingClientRect().bottom - innerHeight) < 2`,
+    ),
+    "mobile item details open as a bottom sheet",
+  );
+  await send("Input.dispatchKeyEvent", {
+    type: "keyDown",
+    key: "Tab",
+    code: "Tab",
+    windowsVirtualKeyCode: 9,
+    modifiers: 8,
+  });
+  check(
+    await evaluate(
+      `document.activeElement === document.querySelector('#dialog-body .primary')`,
+    ),
+    "shift tab wraps focus to enabled sheet action",
+  );
+  await send("Input.dispatchKeyEvent", {
+    type: "keyDown",
+    key: "Tab",
+    code: "Tab",
+    windowsVirtualKeyCode: 9,
+  });
+  check(
+    await evaluate(
+      `document.activeElement === document.getElementById('close-dialog')`,
+    ),
+    "tab stays inside sheet",
+  );
+  capture = await send("Page.captureScreenshot", {
+    format: "png",
+    captureBeyondViewport: false,
+  });
+  fs.writeFileSync(
+    path.join(root, "previews/item-detail.png"),
+    Buffer.from(capture.data, "base64"),
+  );
+  await send("Emulation.setTouchEmulationEnabled", {
+    enabled: true,
+    maxTouchPoints: 1,
+  });
+  const dragSheet = async (distance, cancel = false) => {
+    const handle = await evaluate(
+      `(() => {const r=document.getElementById('sheet-handle').getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+12};})()`,
+    );
+    await send("Input.dispatchTouchEvent", {
+      type: "touchStart",
+      touchPoints: [handle],
+    });
+    await send("Input.dispatchTouchEvent", {
+      type: "touchMove",
+      touchPoints: [{ x: handle.x, y: handle.y + distance }],
+    });
+    await send("Input.dispatchTouchEvent", {
+      type: cancel ? "touchCancel" : "touchEnd",
+      touchPoints: [],
+    });
+    await sleep(220);
+  };
+  await dragSheet(45, true);
+  check(
+    await evaluate(
+      `document.getElementById('detail-dialog').open && document.getElementById('detail-dialog').style.transform === ''`,
+    ),
+    "cancelled sheet drag returns to open position",
+  );
+  await dragSheet(115);
+  check(
+    await evaluate(
+      `!document.getElementById('detail-dialog').open && document.body.style.overflow === ''`,
+    ),
+    "downward sheet drag dismisses and unlocks page",
+  );
+  await send("Emulation.setTouchEmulationEnabled", { enabled: false });
+  await click('[data-view="explore"]');
 
   await evaluate(`(() => {
     let progress = TreasureEngine.initialState();
@@ -357,6 +555,32 @@ async function main() {
     (await saved()).coins === 32000 && (await saved()).openCount === 15,
     "fifteenth appraisal grants unlock funds once",
   );
+  check(
+    await evaluate(
+      `document.getElementById('discovery').classList.contains('is-hidden') && document.getElementById('rarity').textContent === '典藏隐藏'`,
+    ),
+    "legendary hidden result has distinct visual treatment",
+  );
+  await sleep(750);
+  await evaluate(`document.getElementById('toast').hidden = true`);
+  capture = await send("Page.captureScreenshot", {
+    format: "png",
+    captureBeyondViewport: false,
+  });
+  fs.writeFileSync(
+    path.join(root, "previews/hidden-result.png"),
+    Buffer.from(capture.data, "base64"),
+  );
+  await send("Emulation.setEmulatedMedia", {
+    features: [{ name: "prefers-reduced-motion", value: "reduce" }],
+  });
+  check(
+    await evaluate(
+      `getComputedStyle(document.getElementById('discovered-art')).animationDuration === '0s'`,
+    ),
+    "reduced motion disables reveal animation",
+  );
+  await send("Emulation.setEmulatedMedia", { features: [] });
   await click("#keep-button");
   await waitFor(`!!document.getElementById('buy-button')`);
   await click("#stages .stage:nth-child(2)");
@@ -575,6 +799,10 @@ async function main() {
       "previews/desktop.png",
       "previews/mobile.png",
       "previews/discovery.png",
+      "previews/wiping.png",
+      "previews/hidden-result.png",
+      "previews/collection.png",
+      "previews/item-detail.png",
     ],
   };
   fs.writeFileSync(

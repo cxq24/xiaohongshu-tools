@@ -1,8 +1,10 @@
-# 藏家仓库 · 0.2.0 测试版
+# 藏家仓库 · 0.3.0 测试版
 
 面向小红书小工具的收藏开箱游戏首版原型。玩家用游戏金币购买收藏箱，触摸拆封、擦拭鉴定，出售或收藏物品，累计声望解锁新区域。全部内容使用游戏金币，补给由免费整理委托提供。
 
-当前下载为 [0.2.0 上传测试 ZIP](releases/0.2.0/treasure-vault-0.2.0-xiaohongshu-test.zip)，[校验范围与待完成项](releases/0.2.0/README.md)记录了官方发布工具及真机验证状态。
+当前下载为 [0.3.0 上传测试 ZIP](releases/0.3.0/treasure-vault-0.3.0-xiaohongshu-test.zip)，[校验范围与待完成项](releases/0.3.0/README.md)记录了官方发布工具及真机验证状态。
+
+本版按“明亮的收藏工作室”优化手机界面。采用固定资源栏和底部导航，独立展示物品估价与声望，图鉴支持区域、品级及库存筛选，详情以可下拉关闭的底部面板呈现。封条跟随手指移动，手势取消后复位。[参考采用与交互记录](UI_REFERENCE_REVIEW.md)说明了实际查看的案例、访问限制及本项目的改写方式。
 
 ## 本版内容
 
@@ -29,12 +31,15 @@ python3 -m http.server 3000 --bind 127.0.0.1 --directory build
 - [48 件完整物品、价值、声望与概率](ITEMS.md)
 - [玩法、经济与排名设计](DESIGN.md)
 - [美术与图集映射](ART_DIRECTION.md)
+- [UI 参考采用与交互记录](UI_REFERENCE_REVIEW.md)
+- [最初的 UI 设计需求](UI_DESIGN_BRIEF.md)
 - [数值模拟结果](BALANCE.json)
 - [浏览器验证结果](BROWSER_VALIDATION.json)
 - [20 组平台适配测试](PLATFORM_VALIDATION.json)
 - [桌面预览](previews/desktop.png)与[手机预览](previews/mobile.png)
 - [鉴定结果预览](previews/discovery.png)
 - [触摸擦拭效果](previews/wiping.png)
+- [收藏图鉴](previews/collection.png)、[物品详情](previews/item-detail.png)与[典藏隐藏结果](previews/hidden-result.png)
 - [仓库的小红书交接文档](../XIAOHONGSHU_HANDOFF.md)
 
 物品的唯一配置源是 `build/catalog.js`。修改配置后运行以下命令，更新物品表并执行概率与成长检查。开发检查使用 Node.js，游戏运行无需 Node.js 或项目依赖。
@@ -47,7 +52,7 @@ node tools/browser-check.cjs
 
 第三条命令需要先启动本机 3000 端口服务，并需要 Node.js 22+ 与已安装的 Chromium。它只操作独立的临时浏览器配置，保存的榜单和云档测试数据来自显式 mock。美术原图由 ImageGen 生成，已存入 `build/assets/`，运行时引用本地资源。
 
-`python3 package.py` 在 `releases/0.2.0/` 生成运行文件上传测试包。最终发布 ZIP 按当次上传口令指定的官方工具流程生成，执行兼容处理、校验、修复和打包。当前正在等待用户提供上传页完整改写口令，以确定该工具版本和步骤。
+`python3 package.py` 在 `releases/0.3.0/` 生成运行文件上传测试包。最终发布 ZIP 按当次上传口令指定的官方工具流程生成，执行兼容处理、校验、修复和打包。当前正在等待用户提供上传页完整改写口令，以确定该工具版本和步骤。
 
 ## 本机试玩顺序
 
@@ -57,7 +62,7 @@ node tools/browser-check.cjs
 4. 累计鉴定和声望达标后，检查新区开放及一次性补给。资金不足时完成免费整理委托。
 5. 在有授权的小红书测试作品中检查声望榜和账号云档。先备份，再用另一台设备打开同账号，核对金币、库存、声望和未拆箱状态。
 
-目前本机检查通过 39 项页面断言、20 组平台状态场景和 1,000 名模拟玩家各 300 箱的数值检查。浏览器与模拟宿主结果均不等同小红书真机验收。
+目前本机检查通过 57 项页面断言、20 组平台状态场景和 1,000 名模拟玩家各 300 箱的数值检查。浏览器与模拟宿主结果均不等同小红书真机验收。
 
 ## 小红书验收顺序
 

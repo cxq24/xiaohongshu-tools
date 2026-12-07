@@ -13,6 +13,15 @@
   var dustItemId = null;
   var toastTimer;
   var rankRetryTimer;
+  var filters = { stage: "all", rarity: "all", stock: "all" };
+  var interactionKey = null;
+  var lastCoins = null;
+  var lastReputation = null;
+  var dialogShown = false;
+  var previousFocus = null;
+  var previousBodyOverflow = "";
+  var sheetStart = null;
+  var sheetDistance = 0;
 
   function el(id) {
     return document.getElementById(id);
@@ -24,7 +33,22 @@
     if (typeof el("detail-dialog").close === "function")
       el("detail-dialog").close();
     else el("detail-dialog").removeAttribute("open");
+    finishDialogClose();
+  }
+
+  function finishDialogClose() {
     el("dialog-overlay").hidden = true;
+    el("detail-dialog").style.transform = "";
+    el("detail-dialog").classList.remove("sheet-returning");
+    el("detail-dialog").classList.remove("sheet-dragging");
+    sheetStart = null;
+    sheetDistance = 0;
+    if (!dialogShown) return;
+    dialogShown = false;
+    document.body.style.overflow = previousBodyOverflow;
+    if (previousFocus && document.contains(previousFocus))
+      previousFocus.focus();
+    previousFocus = null;
   }
   function format(number) {
     return number.toLocaleString("zh-CN");
@@ -66,12 +90,37 @@
     clear(el("dialog-body"));
     el("dialog-body").appendChild(content);
     el("dialog-body").className = "dialog-body";
-    if (typeof el("detail-dialog").showModal === "function")
-      el("detail-dialog").showModal();
-    else {
-      el("dialog-overlay").hidden = false;
-      el("detail-dialog").setAttribute("open", "");
+    var heading = content.querySelector("h2");
+    if (heading) heading.id = "sheet-title";
+    if (!dialogShown) {
+      previousFocus = document.activeElement;
+      previousBodyOverflow = document.body.style.overflow;
+      dialogShown = true;
+      document.body.style.overflow = "hidden";
+      if (typeof el("detail-dialog").showModal === "function")
+        el("detail-dialog").showModal();
+      else {
+        el("dialog-overlay").hidden = false;
+        el("detail-dialog").setAttribute("open", "");
+      }
+      el("close-dialog").focus();
     }
+  }
+
+  function rarityClass(item) {
+    if (item.rarity === "典藏隐藏") return "legendary-item";
+    return item.hidden ? "hidden-item" : "";
+  }
+
+  function stat(label, value) {
+    var block = document.createElement("div");
+    var caption = document.createElement("span");
+    caption.textContent = label;
+    var number = document.createElement("strong");
+    number.textContent = value;
+    block.appendChild(caption);
+    block.appendChild(number);
+    return block;
   }
 
   function paragraph(text, className) {
@@ -143,27 +192,33 @@
     heading.textContent = item.name;
     content.appendChild(heading);
     content.appendChild(paragraph(item.story));
-    content.appendChild(
-      paragraph(
-        "估价 " +
-          format(item.value) +
-          " 金币 · 每次发现增加 " +
-          format(item.reputation) +
-          " 声望",
-      ),
-    );
-    content.appendChild(
-      paragraph(
-        "所在区域单次概率 " +
-          (item.weight / 100).toFixed(2) +
-          "% · 已发现 " +
-          (entry ? entry.found : 0) +
-          " 件 · 库存 " +
-          (entry ? entry.stock : 0) +
-          " 件",
-        "quiet",
-      ),
-    );
+    var stats = document.createElement("div");
+    stats.className = "detail-stats";
+    stats.appendChild(stat("藏品估价 · 金币", format(item.value)));
+    stats.appendChild(stat("每次发现 · 声望", "+" + format(item.reputation)));
+    content.appendChild(stats);
+    var metadata = document.createElement("div");
+    metadata.className = "detail-meta";
+    [
+      "概率 " + (item.weight / 100).toFixed(2) + "%",
+      "发现 " + (entry ? entry.found : 0) + " 次",
+      "库存 " + (entry ? entry.stock : 0) + " 件",
+    ].forEach(function (text) {
+      var label = document.createElement("span");
+      label.textContent = text;
+      metadata.appendChild(label);
+    });
+    content.appendChild(metadata);
+    if (!engine.unlocked(state, engine.stageById(item.stageId))) {
+      content.appendChild(
+        paragraph(
+          "解锁「" +
+            engine.stageById(item.stageId).name +
+            "」后，可在该区域发现这件藏品。",
+          "quiet",
+        ),
+      );
+    }
     if (entry && entry.stock > 0) {
       var button = document.createElement("button");
       button.className = "primary";
@@ -229,6 +284,21 @@
     var stage = engine.stageById(pending ? pending.stageId : selectedStage);
     var item = pending && engine.itemById(pending.itemId);
     var phase = pending && pending.phase;
+    el("discovery").classList.toggle("is-revealed", phase === "revealed");
+    el("discovery").classList.toggle(
+      "is-hidden",
+      !!(phase === "revealed" && item.hidden),
+    );
+    el("seal-strip").hidden = phase !== "sealed";
+    el("interaction-feedback").hidden = phase !== "sealed" && phase !== "dust";
+    var key = pending ? pending.itemId + ":" + phase : null;
+    if (key !== interactionKey) {
+      interactionKey = key;
+      resetSeal();
+      setInteractionProgress(0, phase);
+    }
+    el("reward-stats").hidden = phase !== "revealed";
+    el("action-hint").className = "action-hint";
     el("stage-label").textContent = stage.name;
     el("open-count").textContent = "已鉴定 " + state.openCount + " 件";
     el("chest-button").hidden = phase === "revealed" || phase === "dust";
@@ -269,8 +339,7 @@
       el("discovered-art").style.backgroundPosition =
         (item.artColumn / 7) * 100 + "% " + (item.artRow / 5) * 100 + "%";
       el("discovered-art").setAttribute("aria-label", item.name);
-      el("rarity").textContent =
-        item.rarity + " · 声望 +" + short(item.reputation);
+      el("rarity").textContent = item.rarity;
       el("rarity").className = "rarity" + (item.hidden ? " hidden-rarity" : "");
     }
     clear(el("actions"));
@@ -295,6 +364,11 @@
       el("action-hint").textContent =
         "触摸动作影响揭晓过程，每个人的抽取概率相同。";
     } else {
+      el("step-label").textContent = item.hidden
+        ? "难得一见的发现"
+        : "鉴定完成";
+      el("reward-value").textContent = short(item.value);
+      el("reward-reputation").textContent = "+" + short(item.reputation);
       actionButton(
         "sell-button",
         "出售 · +" + short(item.value) + " 金币",
@@ -307,28 +381,42 @@
         settle(false);
       });
       var difference = item.value - stage.cost;
+      el("action-hint").classList.add(difference >= 0 ? "profit" : "loss");
       el("action-hint").textContent =
-        "本箱估价 " +
-        format(item.value) +
-        " · 相对箱价" +
-        (difference >= 0 ? "赚 " : "亏 ") +
+        "本箱价差 " +
+        (difference >= 0 ? "+" : "−") +
         format(Math.abs(difference)) +
         " 金币";
     }
   }
 
+  function resetSeal() {
+    el("seal-strip").classList.remove("dragging");
+    el("seal-strip").style.transform = "";
+    el("seal-strip").style.opacity = "";
+  }
+
+  function setInteractionProgress(progress, phase) {
+    var percentage = Math.round(Math.min(1, Math.max(0, progress)) * 100);
+    el("interaction-fill").style.width = percentage + "%";
+    el("interaction-meter").setAttribute("aria-valuenow", String(percentage));
+    el("interaction-label").textContent =
+      (phase === "sealed" ? "拉开封条" : "擦拭藏品") +
+      (percentage ? " · " + percentage + "%" : "");
+  }
+
   function paintDust() {
     var context = el("dust-canvas").getContext("2d");
     context.globalCompositeOperation = "source-over";
-    context.fillStyle = "#b8ac95";
+    context.fillStyle = "#c7bca5";
     context.fillRect(0, 0, 260, 260);
     for (var index = 0; index < 420; index += 1) {
-      context.fillStyle = index % 2 ? "#c9bea9" : "#a79a81";
+      context.fillStyle = index % 2 ? "#d4c9b3" : "#b8ac96";
       context.beginPath();
       context.arc(
         (index * 67) % 260,
         (index * 107) % 260,
-        1 + (index % 3),
+        0.5 + (index % 3) * 0.35,
         0,
         Math.PI * 2,
       );
@@ -367,7 +455,8 @@
     var button = document.createElement("button");
     button.id = id;
     button.className = primary ? "primary" : "secondary";
-    button.textContent = text;
+    button.textContent = busy ? "正在保存…" : text;
+    button.setAttribute("aria-busy", String(busy));
     button.disabled = busy || frozen;
     button.onclick = callback;
     el("actions").appendChild(button);
@@ -375,26 +464,80 @@
 
   function renderCollection() {
     clear(el("collection-grid"));
-    catalog.items.forEach(function (item) {
+    var visible = catalog.items.filter(function (item) {
+      var entry = state.inventory[item.id];
+      var stageMatches =
+        filters.stage === "all" || item.stageId === filters.stage;
+      var rarityMatches =
+        filters.rarity === "all" ||
+        (filters.rarity === "hidden"
+          ? item.hidden
+          : item.rarity === filters.rarity);
+      var stockMatches =
+        filters.stock === "all" ||
+        (filters.stock === "found" ? !!entry : !!(entry && entry.stock > 0));
+      return stageMatches && rarityMatches && stockMatches;
+    });
+    el("collection-summary").textContent =
+      "已发现 " +
+      Object.keys(state.inventory).length +
+      " / 48 件 · 当前显示 " +
+      visible.length +
+      " 件";
+    el("collection-grid").hidden = visible.length === 0;
+    el("collection-empty").hidden = visible.length !== 0;
+    el("empty-title").textContent =
+      filters.stock === "stock"
+        ? "这里还没有可出售的藏品"
+        : "还没有符合条件的藏品";
+    el("empty-description").textContent =
+      filters.stock === "stock"
+        ? "开箱后选择收入藏柜，就能在这里管理库存。"
+        : "试试其他区域或品级，寻找下一件珍藏。";
+    visible.forEach(function (item) {
       var entry = state.inventory[item.id];
       var card = document.createElement("button");
-      card.className = "collection-card" + (entry ? "" : " unknown");
-      card.appendChild(art(item));
+      card.className =
+        "collection-card " + rarityClass(item) + (entry ? "" : " unknown");
+      card.setAttribute(
+        "aria-label",
+        item.name +
+          "，" +
+          item.rarity +
+          "，" +
+          (entry ? "库存 " + entry.stock + " 件" : "尚未发现"),
+      );
+      var frame = document.createElement("div");
+      frame.className = "art-frame";
+      frame.appendChild(art(item));
+      var badge = document.createElement("span");
+      badge.className = "card-badge " + rarityClass(item);
+      badge.textContent = item.rarity;
+      frame.appendChild(badge);
+      if (entry && entry.stock > 0) {
+        var quantity = document.createElement("span");
+        quantity.className = "stock-count";
+        quantity.textContent = "库存 " + entry.stock;
+        frame.appendChild(quantity);
+      }
+      card.appendChild(frame);
       var info = document.createElement("div");
       info.className = "collection-info";
       var name = document.createElement("strong");
       name.textContent = item.name;
+      var value = document.createElement("span");
+      value.className = "collection-value";
+      value.textContent = short(item.value) + " 金币";
       var caption = document.createElement("span");
       caption.textContent = entry
-        ? "已发现 " + entry.found + " · 库存 " + entry.stock
+        ? "已发现 " + entry.found + " 次"
         : "等待你的发现";
-      var rarity = document.createElement("em");
-      rarity.textContent = item.rarity;
-      caption.appendChild(rarity);
       info.appendChild(name);
+      info.appendChild(value);
       info.appendChild(caption);
       card.appendChild(info);
       card.onclick = function () {
+        card.focus();
         showItem(item.id);
       };
       el("collection-grid").appendChild(card);
@@ -454,6 +597,7 @@
       button.setAttribute("aria-label", engine.itemById(id).name);
       button.appendChild(art(engine.itemById(id)));
       button.onclick = function () {
+        button.focus();
         showItem(id);
       };
       el("recent-items").appendChild(button);
@@ -483,6 +627,20 @@
   }
 
   function render() {
+    if (lastCoins !== null && state.coins !== lastCoins) {
+      var coins = el("coins").parentElement;
+      coins.classList.remove("resource-updated");
+      void coins.offsetWidth;
+      coins.classList.add("resource-updated");
+    }
+    if (lastReputation !== null && state.reputation !== lastReputation) {
+      var reputation = el("reputation").parentElement;
+      reputation.classList.remove("resource-updated");
+      void reputation.offsetWidth;
+      reputation.classList.add("resource-updated");
+    }
+    lastCoins = state.coins;
+    lastReputation = state.reputation;
     el("coins").textContent = short(state.coins);
     el("coins").title = format(state.coins);
     el("reputation").textContent = short(state.reputation);
@@ -625,6 +783,12 @@
     el("discovered-art").classList.remove("fade-in");
     void el("discovered-art").offsetWidth;
     el("discovered-art").classList.add("fade-in");
+    if (window.matchMedia("(max-width: 700px)").matches) {
+      var boundary =
+        document.querySelector(".main-nav").getBoundingClientRect().top - 14;
+      var overflow = el("actions").getBoundingClientRect().bottom - boundary;
+      if (overflow > 0) window.scrollBy(0, overflow);
+    }
     if (state.claimedUnlocks.length > Math.max(1, previousUnlocks))
       message("新的收藏区域已开放，解锁补给已到账");
     syncRank();
@@ -735,7 +899,48 @@
     if (view === "collection") renderCollection();
     if (view === "ranking") loadRanking(0);
     else clearTimeout(rankRetryTimer);
+    window.scrollTo(0, 0);
   }
+
+  catalog.stages.forEach(function (stage) {
+    var option = document.createElement("option");
+    option.value = stage.id;
+    option.textContent = stage.name;
+    el("filter-stage").appendChild(option);
+  });
+  el("filter-stage").onchange = function () {
+    filters.stage = this.value;
+    renderCollection();
+  };
+  el("filter-rarity").onchange = function () {
+    filters.rarity = this.value;
+    renderCollection();
+  };
+  document.querySelectorAll("[data-stock-filter]").forEach(function (button) {
+    button.onclick = function () {
+      filters.stock = button.getAttribute("data-stock-filter");
+      document
+        .querySelectorAll("[data-stock-filter]")
+        .forEach(function (entry) {
+          var selected = entry === button;
+          entry.classList.toggle("selected", selected);
+          entry.setAttribute("aria-pressed", String(selected));
+        });
+      renderCollection();
+    };
+  });
+  el("clear-filters").onclick = function () {
+    filters.stage = "all";
+    filters.rarity = "all";
+    el("filter-stage").value = "all";
+    el("filter-rarity").value = "all";
+    document.querySelector('[data-stock-filter="all"]').click();
+  };
+  document
+    .querySelector(".wallet")
+    .addEventListener("animationend", function (event) {
+      event.target.classList.remove("resource-updated");
+    });
 
   el("probability-button").onclick = showProbabilities;
   el("close-dialog").onclick = function () {
@@ -743,11 +948,60 @@
   };
   el("dialog-overlay").onclick = closeDialog;
   el("detail-dialog").addEventListener("close", function () {
-    el("dialog-overlay").hidden = true;
+    if (!el("detail-dialog").hasAttribute("open")) finishDialogClose();
+  });
+  el("detail-dialog").addEventListener("cancel", function (event) {
+    event.preventDefault();
+    closeDialog();
   });
   document.addEventListener("keydown", function (event) {
     if (event.key === "Escape" && el("detail-dialog").hasAttribute("open"))
       closeDialog();
+    if (event.key === "Tab" && dialogShown) {
+      var controls = Array.from(
+        el("detail-dialog").querySelectorAll(
+          'button:not([disabled]), select, a[href], [tabindex="0"]',
+        ),
+      ).filter(function (element) {
+        return element.getClientRects().length > 0;
+      });
+      var first = controls[0];
+      var last = controls[controls.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+  });
+
+  el("sheet-handle").addEventListener("pointerdown", function (event) {
+    if (!window.matchMedia("(max-width: 700px)").matches) return;
+    sheetStart = event.clientY;
+    sheetDistance = 0;
+    el("detail-dialog").classList.remove("sheet-returning");
+    el("detail-dialog").classList.add("sheet-dragging");
+    el("sheet-handle").setPointerCapture(event.pointerId);
+  });
+  el("sheet-handle").addEventListener("pointermove", function (event) {
+    if (sheetStart === null) return;
+    sheetDistance = Math.min(220, Math.max(0, event.clientY - sheetStart));
+    el("detail-dialog").style.transform = "translateY(" + sheetDistance + "px)";
+  });
+  function endSheetGesture(event) {
+    if (sheetStart === null) return;
+    sheetStart = null;
+    el("detail-dialog").classList.remove("sheet-dragging");
+    if (event.type === "pointerup" && sheetDistance >= 90) closeDialog();
+    else {
+      el("detail-dialog").classList.add("sheet-returning");
+      el("detail-dialog").style.transform = "";
+    }
+  }
+  ["pointerup", "pointercancel", "lostpointercapture"].forEach(function (name) {
+    el("sheet-handle").addEventListener(name, endSheetGesture);
   });
   el("detail-dialog").addEventListener("click", function (event) {
     if (event.target === el("detail-dialog")) {
@@ -787,6 +1041,7 @@
       return;
     gestureStart = { x: event.clientX, y: event.clientY };
     dustDistance = 0;
+    el("seal-strip").classList.add("dragging");
     el("workbench").setPointerCapture(event.pointerId);
   });
   el("workbench").addEventListener("pointermove", function (event) {
@@ -794,11 +1049,16 @@
     var dx = event.clientX - gestureStart.x;
     var point = { x: event.clientX, y: event.clientY };
     var phase = state.pending.phase;
-    dustDistance += Math.abs(dx);
-    var ready =
-      phase === "sealed"
-        ? dustDistance >= 65
-        : wipeDust(gestureStart, point) >= 0.4;
+    var progress;
+    if (phase === "sealed") {
+      dustDistance += dx;
+      var offset = Math.max(-85, Math.min(85, dustDistance));
+      el("seal-strip").style.transform = "translateX(" + offset + "px)";
+      el("seal-strip").style.opacity = String(1 - Math.abs(offset) / 250);
+      progress = Math.abs(dustDistance) / 72;
+    } else progress = wipeDust(gestureStart, point) / 0.4;
+    setInteractionProgress(progress, phase);
+    var ready = progress >= 1;
     gestureStart = point;
     if (ready) {
       gestureStart = null;
@@ -810,6 +1070,9 @@
     function (eventName) {
       el("workbench").addEventListener(eventName, function () {
         gestureStart = null;
+        resetSeal();
+        if (state && state.pending && state.pending.phase === "sealed")
+          setInteractionProgress(0, "sealed");
       });
     },
   );

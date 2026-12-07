@@ -1,5 +1,5 @@
 {
-  "checks": 39,
+  "checks": 57,
   "passed": true,
   "browser": "Chromium headless",
   "realHostValidated": false,
@@ -7,6 +7,10 @@
   "screenshots": [
     "previews/desktop.png",
     "previews/mobile.png",
-    "previews/discovery.png"
+    "previews/discovery.png",
+    "previews/wiping.png",
+    "previews/hidden-result.png",
+    "previews/collection.png",
+    "previews/item-detail.png"
   ]
 }
