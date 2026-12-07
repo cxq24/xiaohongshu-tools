@@ -170,6 +170,7 @@ async function main() {
   await test("旧本机存档升级后保留金币、库存和声望", async () => {
     const env = environment({ version: 9460001 });
     const legacy = localState(env);
+    delete legacy.journal;
     delete legacy.profileId;
     delete legacy.revision;
     env.store.local["collector-vault-v1"] = JSON.stringify(legacy);
@@ -464,6 +465,44 @@ async function main() {
         .length,
       0,
     );
+  });
+  await test("旧版云档迁移可核对在途写入，装饰领取换设备不重复", async () => {
+    const env = environment();
+    let legacy = env.engine.initialState();
+    for (const roll of [0, 3000, 5500]) {
+      legacy = env.engine.settle(
+        env.engine.fastReveal(env.engine.purchase(legacy, "stage-1", roll)),
+        true,
+      );
+    }
+    legacy.profileId = "a".repeat(32);
+    legacy.revision = 12;
+    delete legacy.journal;
+    env.store.cloud = [record(legacy, "old-operation")];
+    env.store.local["collector-vault-v1"] = JSON.stringify(legacy);
+    env.store.local["collector-vault-v1:cloud-attempt"] = JSON.stringify({
+      operationId: "old-operation",
+    });
+    let loaded = await env.platform.load();
+    assert.equal(env.cloud.getStatus().kind, "synced");
+    assert.equal(loaded.journal.completedThemes["daily-trio"].source, "legacy");
+    assert.equal(loaded.coins, legacy.coins);
+    assert.equal(loaded.reputation, legacy.reputation);
+    assert.equal(
+      JSON.parse(env.store.local["collector-vault-v1:cloud-attempt"]),
+      null,
+    );
+    loaded = env.engine.claimAchievement(loaded, "daily-theme");
+    await env.platform.save(loaded);
+    assert.equal(await env.cloud.backup(), true);
+    const nextDevice = environment();
+    nextDevice.store.cloud = clone(env.store.cloud);
+    const restored = await nextDevice.platform.load();
+    assert.equal(restored.journal.claimedAchievements[0], "daily-theme");
+    assert.throws(() =>
+      nextDevice.engine.claimAchievement(restored, "daily-theme"),
+    );
+    assert.equal(restored.coins, legacy.coins);
   });
   const report = {
     passed: true,

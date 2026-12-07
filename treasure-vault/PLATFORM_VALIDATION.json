@@ -1,6 +1,6 @@
 {
   "passed": true,
-  "count": 20,
+  "count": 21,
   "realHostValidated": false,
   "cases": [
     {
@@ -81,6 +81,10 @@
     },
     {
       "name": "不完整的云档分页结果不会触发建档或覆盖",
+      "passed": true
+    },
+    {
+      "name": "旧版云档迁移可核对在途写入，装饰领取换设备不重复",
       "passed": true
     }
   ]

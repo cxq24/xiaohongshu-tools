@@ -1,4 +1,4 @@
-/* 首版唯一物品与概率配置。修改后运行 node tools/balance.cjs。 */
+/* 唯一物品、概率、主题与成就配置。 */
 var TreasureCatalog = {
   version: 1,
   title: "藏家仓库",
@@ -76,6 +76,16 @@ var TreasureCatalog = {
       artColumn: 0,
       visual: "奶白搪瓷与红花，边缘保留磨痕",
       story: "完整的花纹，让寻常日子也值得收藏。",
+      interaction: {
+        type: "dust",
+        clue: {
+          x: 0.45,
+          y: 0.55,
+          radius: 0.09,
+          text: "看见了杯身上的红花",
+          label: "红花纹样",
+        },
+      },
     },
     {
       id: "item-1-2",
@@ -90,6 +100,16 @@ var TreasureCatalog = {
       artColumn: 1,
       visual: "三瓣镂空钥匙头，暖金属光",
       story: "也许它曾打开一扇临街的小门。",
+      interaction: {
+        type: "dust",
+        clue: {
+          x: 0.55,
+          y: 0.23,
+          radius: 0.09,
+          text: "看见了镂空的钥匙头",
+          label: "镂空钥匙头",
+        },
+      },
     },
     {
       id: "item-1-3",
@@ -104,6 +124,16 @@ var TreasureCatalog = {
       artColumn: 2,
       visual: "枣红圆顶小车，奶油轮胎",
       story: "轻轻上弦，它就能驶回某个下午。",
+      interaction: {
+        type: "sleeve",
+        clue: {
+          x: 0.53,
+          y: 0.29,
+          radius: 0.09,
+          text: "露出了奶油色的圆拱车顶",
+          label: "双色车身",
+        },
+      },
     },
     {
       id: "item-1-4",
@@ -118,6 +148,16 @@ var TreasureCatalog = {
       artColumn: 3,
       visual: "蓝橙釉色，花枝底座",
       story: "羽毛的釉色依然明亮。",
+      interaction: {
+        type: "dust",
+        clue: {
+          x: 0.46,
+          y: 0.46,
+          radius: 0.09,
+          text: "看见了橙色的胸羽",
+          label: "橙色胸羽",
+        },
+      },
     },
     {
       id: "item-1-5",
@@ -132,6 +172,16 @@ var TreasureCatalog = {
       artColumn: 4,
       visual: "圆形花瓷盒，金色摇柄",
       story: "打开盖子，还有一段完整的旋律。",
+      interaction: {
+        type: "dust",
+        clue: {
+          x: 0.49,
+          y: 0.36,
+          radius: 0.09,
+          text: "看见了盒盖上的蔷薇花纹",
+          label: "蔷薇花纹",
+        },
+      },
     },
     {
       id: "item-1-6",
@@ -146,6 +196,16 @@ var TreasureCatalog = {
       artColumn: 5,
       visual: "黄铜圆表，罗马字盘",
       story: "细密齿轮仍保留着稳定的节拍。",
+      interaction: {
+        type: "dust",
+        clue: {
+          x: 0.52,
+          y: 0.48,
+          radius: 0.09,
+          text: "看见了罗马数字表盘",
+          label: "怀表表盘",
+        },
+      },
     },
     {
       id: "item-1-7",
@@ -160,6 +220,16 @@ var TreasureCatalog = {
       artColumn: 6,
       visual: "钴蓝珐琅与金色花丝",
       story: "背面刻着只属于小批次的月亮印记。",
+      interaction: {
+        type: "sleeve",
+        clue: {
+          x: 0.51,
+          y: 0.36,
+          radius: 0.09,
+          text: "露出了深蓝色的珐琅花瓣",
+          label: "珐琅花瓣",
+        },
+      },
     },
     {
       id: "item-1-8",
@@ -174,6 +244,16 @@ var TreasureCatalog = {
       artColumn: 7,
       visual: "玻璃罩内的金蓝机械鸟",
       story: "上弦后，它会抬起翅膀唱出短歌。",
+      interaction: {
+        type: "dust",
+        clue: {
+          x: 0.5,
+          y: 0.42,
+          radius: 0.09,
+          text: "看见了鸟翼上的金属纹理",
+          label: "金属鸟翼",
+        },
+      },
     },
     {
       id: "item-2-1",
@@ -734,6 +814,202 @@ var TreasureCatalog = {
       artColumn: 7,
       visual: "暗色陨石与金色嵌晶，展览支架",
       story: "在这个世界的档案中，它是孤品级藏品。",
+    },
+  ],
+  playableStageIds: ["stage-1"],
+  themes: [
+    {
+      id: "daily-trio",
+      stageId: "stage-1",
+      name: "旧日生活三件套",
+      description: "一只杯、一把钥匙、一辆小车，把平凡日子放进展柜。",
+      itemIds: ["item-1-1", "item-1-2", "item-1-3"],
+      rewardLabel: "称号「街角拾光者」",
+    },
+    {
+      id: "clockwork-duo",
+      stageId: "stage-1",
+      name: "午后发条时光",
+      description: "把旋律和滴答声，留在同一个午后。",
+      itemIds: ["item-1-5", "item-1-6"],
+      rewardLabel: "印章「时光有声」",
+    },
+  ],
+  achievements: [
+    {
+      id: "first-find",
+      category: "发现",
+      name: "第一份档案",
+      description: "完成一次鉴定",
+      condition: {
+        type: "opens",
+        target: 1,
+      },
+      reward: {
+        kind: "stamp",
+        value: "第一份档案",
+      },
+    },
+    {
+      id: "street-three",
+      category: "发现",
+      name: "旧物观察员",
+      description: "历史发现 3 种街角旧物",
+      condition: {
+        type: "distinct",
+        stageId: "stage-1",
+        target: 3,
+      },
+      reward: {
+        kind: "stamp",
+        value: "旧物观察员",
+      },
+    },
+    {
+      id: "street-six",
+      category: "发现",
+      name: "街角鉴赏家",
+      description: "历史发现 6 种街角旧物",
+      condition: {
+        type: "distinct",
+        stageId: "stage-1",
+        target: 6,
+      },
+      reward: {
+        kind: "title",
+        value: "街角鉴赏家",
+      },
+    },
+    {
+      id: "daily-theme",
+      category: "收藏",
+      name: "旧日生活",
+      description: "集齐旧日生活三件套的图鉴",
+      condition: {
+        type: "theme",
+        themeId: "daily-trio",
+        target: 1,
+      },
+      reward: {
+        kind: "title",
+        value: "街角拾光者",
+      },
+    },
+    {
+      id: "clockwork-theme",
+      category: "收藏",
+      name: "时光有声",
+      description: "集齐午后发条时光的图鉴",
+      condition: {
+        type: "theme",
+        themeId: "clockwork-duo",
+        target: 1,
+      },
+      reward: {
+        kind: "stamp",
+        value: "时光有声",
+      },
+    },
+    {
+      id: "first-display",
+      category: "陈列",
+      name: "我的第一座展台",
+      description: "完整摆出一个主题，记录会一直保留",
+      condition: {
+        type: "display",
+        target: 1,
+      },
+      reward: {
+        kind: "background",
+        value: "warm",
+      },
+    },
+    {
+      id: "first-unseal",
+      category: "互动",
+      name: "打开旧日",
+      description: "完成首次拆封",
+      condition: {
+        type: "event",
+        event: "unsealed",
+        target: 1,
+      },
+      reward: {
+        kind: "stamp",
+        value: "打开旧日",
+      },
+    },
+    {
+      id: "first-clean",
+      category: "互动",
+      name: "细节发现者",
+      description: "亲手擦拭并认出物品细节",
+      condition: {
+        type: "event",
+        event: "cleaned",
+        target: 1,
+      },
+      reward: {
+        kind: "stamp",
+        value: "细节发现者",
+      },
+    },
+    {
+      id: "first-sleeve",
+      category: "互动",
+      name: "档案开封者",
+      description: "亲手拉开收藏纸套",
+      condition: {
+        type: "event",
+        event: "sleeve",
+        target: 1,
+      },
+      reward: {
+        kind: "stamp",
+        value: "档案开封者",
+      },
+    },
+    {
+      id: "ten-finds",
+      category: "探索",
+      name: "十次发现",
+      description: "累计完成 10 次鉴定",
+      condition: {
+        type: "opens",
+        target: 10,
+      },
+      reward: {
+        kind: "stamp",
+        value: "十次发现",
+      },
+    },
+    {
+      id: "hidden-find",
+      category: "发现",
+      name: "意外珍藏",
+      description: "历史发现一件隐藏款",
+      condition: {
+        type: "hidden",
+        target: 1,
+      },
+      reward: {
+        kind: "stamp",
+        value: "意外珍藏",
+      },
+    },
+    {
+      id: "past-regions",
+      category: "探索",
+      name: "远行藏家",
+      description: "记录旧版本已解锁的其他区域",
+      condition: {
+        type: "regions",
+        target: 2,
+      },
+      reward: {
+        kind: "title",
+        value: "远行藏家",
+      },
     },
   ],
 };

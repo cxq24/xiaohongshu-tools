@@ -8,7 +8,7 @@ files = [
     'index.html', 'style.css', 'catalog.js', 'engine.js', 'cloud.js', 'platform.js', 'app.js',
     'assets/collectibles.png', 'assets/chest.png',
 ]
-output = root / 'releases' / '0.3.0' / 'treasure-vault-0.3.0-xiaohongshu-test.zip'
+output = root / 'releases' / '0.4.0' / 'treasure-vault-0.4.0-xiaohongshu-test.zip'
 output.parent.mkdir(parents=True, exist_ok=True)
 with ZipFile(output, 'w', compression=ZIP_DEFLATED) as archive:
     for name in files:

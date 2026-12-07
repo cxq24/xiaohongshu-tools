@@ -52,6 +52,9 @@ var TreasureCloud = (function () {
     if (!response.items.length) return null;
     if (!compatible(response.items[0]))
       throw new Error("账号云档格式异常，现有档案已保留。");
+    response.items[0].content.state = TreasureEngine.migrate(
+      response.items[0].content.state,
+    );
     return response.items[0];
   }
 

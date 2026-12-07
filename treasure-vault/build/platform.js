@@ -65,7 +65,7 @@ var TreasurePlatform = (function () {
     var state = typeof raw === "string" ? JSON.parse(raw) : raw;
     if (!TreasureEngine.validate(state))
       throw new Error("收藏档案格式异常，已保留原档。请重试读取。");
-    return state;
+    return TreasureEngine.migrate(state);
   }
 
   function profileId() {

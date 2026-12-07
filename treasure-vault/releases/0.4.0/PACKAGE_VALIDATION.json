@@ -1,0 +1,19 @@
+{
+  "archive": "treasure-vault-0.4.0-xiaohongshu-test.zip",
+  "bytes": 4629417,
+  "sha256": "4e9d4b53af3daf83f654b19a67e030fec7c19d7408469dc0cd9828b435aa4c6b",
+  "files": [
+    "index.html",
+    "style.css",
+    "catalog.js",
+    "engine.js",
+    "cloud.js",
+    "platform.js",
+    "app.js",
+    "assets/collectibles.png",
+    "assets/chest.png"
+  ],
+  "sourceMatches": true,
+  "officialUploadToolValidated": false,
+  "realXiaohongshuValidated": false
+}

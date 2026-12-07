@@ -1,74 +1,329 @@
 <!doctype html>
 <html lang="zh-CN">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#fbf8f1">
-  <title>藏家仓库 · 收藏工作室</title>
-  <link rel="stylesheet" href="./style.css">
-</head>
-<body>
-  <header class="header">
-    <a class="brand" href="./" aria-label="藏家仓库首页"><span class="brand-mark" aria-hidden="true">藏</span><span>藏家仓库<small>收藏工作室</small></span></a>
-    <div class="wallet" aria-label="我的资源">
-      <span class="resource resource-coins"><span class="resource-label">金币</span><strong id="coins">—</strong></span>
-      <span class="resource resource-reputation"><span class="resource-label">声望</span><strong id="reputation">—</strong></span>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#fbf8f1" />
+    <title>藏家仓库 · 街角收藏室</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header class="header" id="main-header">
+      <button class="brand" id="brand-home" aria-label="返回寻宝">
+        <span class="brand-mark" aria-hidden="true">藏</span
+        ><span>藏家仓库<small>街角收藏室</small></span>
+      </button>
+      <div class="header-tools">
+        <span class="coin-pill"
+          ><small>金币</small><strong id="coins">—</strong></span
+        ><button class="profile-button" id="profile-entry">我的</button>
+      </div>
+    </header>
+    <div class="save-line" id="save-line">
+      <button id="save-status">正在读档…</button>
     </div>
-  </header>
-  <div class="notice" id="storage-notice" role="status">正在读取收藏档案…</div>
-  <main>
-    <nav class="main-nav" aria-label="主导航">
-      <button class="active" data-view="explore" aria-current="page">仓库寻宝</button>
-      <button data-view="collection">收藏图鉴 <span id="collection-count">0 / 48</span></button>
-      <button data-view="ranking" id="ranking-tab" hidden>声望榜</button>
-      <button data-view="account" id="account-tab" hidden>账号云档</button>
+    <div id="storage-notice" class="notice" role="status" hidden></div>
+    <main>
+      <section id="home-view" class="view">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">当前区域</p>
+            <h1 id="home-region">街角旧物</h1>
+          </div>
+          <button class="text-button" id="choose-region">切换区域 ↗</button>
+        </div>
+        <button class="goal-card" id="home-goal">
+          <span class="goal-icon" aria-hidden="true">藏</span
+          ><span class="goal-copy"
+            ><small>当前收藏目标</small
+            ><strong id="goal-name">旧日生活三件套</strong
+            ><span id="goal-progress">历史发现 0/3 · 看看还缺什么</span></span
+          ><span class="goal-arrow" aria-hidden="true">↗</span>
+        </button>
+        <section class="home-discovery">
+          <div class="home-illustration">
+            <div class="orbit"></div>
+            <img
+              src="./assets/chest.png"
+              alt="等待拆封的收藏箱"
+              draggable="false"
+            />
+          </div>
+          <h2 id="home-prompt">旧物里，藏着新的发现。</h2>
+          <p id="home-subtitle">留一件陈列，把多余的变成下一次寻宝。</p>
+          <button id="buy-button" class="primary" disabled>正在准备…</button>
+          <p class="quiet" id="home-hint">每箱一件 · 对应区域概率公开</p>
+        </section>
+      </section>
+      <section id="cabinet-view" class="view" hidden>
+        <div class="section-heading">
+          <h1>我的藏柜</h1>
+          <span id="cabinet-summary" class="quiet"></span>
+        </div>
+        <nav class="sub-tabs" aria-label="藏柜分类">
+          <button data-cabinet="owned" class="selected" aria-pressed="true">
+            我的藏品</button
+          ><button data-cabinet="guide" aria-pressed="false">全部图鉴</button
+          ><button data-cabinet="themes" aria-pressed="false">主题陈列</button>
+        </nav>
+        <div id="cabinet-items">
+          <div class="filter-row">
+            <label
+              >区域<select id="filter-stage">
+                <option value="all">全部区域</option>
+              </select></label
+            ><label
+              >品级<select id="filter-rarity">
+                <option value="all">全部品级</option>
+                <option value="寻常">寻常</option>
+                <option value="精选">精选</option>
+                <option value="珍藏">珍藏</option>
+                <option value="hidden">隐藏与典藏</option>
+              </select></label
+            >
+          </div>
+          <div class="cabinet-toolbar">
+            <p id="collection-summary" class="quiet"></p>
+            <button id="sell-duplicates" class="text-button">
+              出售多余库存
+            </button>
+          </div>
+          <div id="collection-grid" class="collection-grid"></div>
+          <div id="collection-empty" class="empty-state" hidden>
+            <h2 id="empty-title">这里还没有藏品</h2>
+            <p id="empty-description">开箱后留下一件，就能把它放上展台。</p>
+            <div class="actions">
+              <button id="empty-explore" class="primary">去寻宝</button
+              ><button id="clear-filters" class="secondary">清除筛选</button>
+            </div>
+          </div>
+          <details id="history-records" class="history-records">
+            <summary>发现记录</summary>
+            <div id="recent-items" class="recent-items"></div>
+          </details>
+        </div>
+        <div id="theme-list" class="theme-list" hidden></div>
+      </section>
+      <section id="achievements-view" class="view" hidden>
+        <div class="section-heading">
+          <div>
+            <h1>收藏成就</h1>
+            <p class="quiet" id="achievement-summary"></p>
+          </div>
+        </div>
+        <p class="section-note">记录你达成过的事。主题组合在藏柜里查看。</p>
+        <div id="achievement-list" class="achievement-list"></div>
+        <h2 class="section-title">已完成记录</h2>
+        <div id="completed-achievements" class="achievement-list"></div>
+      </section>
+      <section id="mine-view" class="view" hidden>
+        <div id="mine-overview">
+          <div class="profile-card">
+            <span class="profile-seal" aria-hidden="true">藏</span>
+            <div>
+              <small id="profile-mode">本机收藏家</small>
+              <h1 id="profile-title">新来的藏家</h1>
+            </div>
+            <div class="profile-stats">
+              <span><strong id="reputation">0</strong>累计声望</span
+              ><span><strong id="profile-found">0 / 48</strong>历史发现</span>
+            </div>
+          </div>
+          <div class="mine-menu">
+            <button id="open-ranking">
+              <span
+                ><strong>声望榜</strong
+                ><small id="rank-availability">正在确认平台能力</small></span
+              ><span aria-hidden="true">↗</span></button
+            ><button id="open-supply">
+              <span
+                ><strong>金币补给</strong
+                ><small>免费整理委托与冷却</small></span
+              ><span aria-hidden="true">↗</span></button
+            ><button id="open-cloud">
+              <span
+                ><strong>账号存档</strong
+                ><small id="cloud-availability">本机保存与账号云档</small></span
+              ><span aria-hidden="true">↗</span></button
+            ><button id="open-settings">
+              <span
+                ><strong>设置</strong
+                ><small>快速流程、音效与收藏装饰</small></span
+              ><span aria-hidden="true">↗</span>
+            </button>
+          </div>
+        </div>
+        <section id="supply-panel" class="mine-panel" hidden>
+          <button class="back-link" data-mine-back>← 我的</button>
+          <h1>金币补给</h1>
+          <div class="plain-card">
+            <h2>整理仓库</h2>
+            <p>帮忙整理，领取下一次寻宝的金币。所有玩家遵循相同规则。</p>
+            <button id="commission-button" class="primary">领取补给</button>
+            <p id="commission-hint" class="quiet">每 60 秒可完成一次</p>
+          </div>
+        </section>
+        <section id="cloud-panel" class="mine-panel" hidden>
+          <button class="back-link" data-mine-back>← 我的</button>
+          <h1>账号存档</h1>
+          <div class="plain-card">
+            <h2 id="cloud-title">收藏档案</h2>
+            <p id="cloud-status" role="status"></p>
+            <p id="local-save-description" class="quiet"></p>
+            <div class="actions">
+              <button id="backup-cloud" class="primary">备份当前进度</button
+              ><button id="check-cloud" class="secondary">核对云档</button
+              ><button id="restore-cloud" class="secondary">
+                读取账号云档
+              </button>
+            </div>
+            <p class="quiet">
+              云档可用时约每分钟备份。换设备前可手动备份，请在一台设备上继续游玩。
+            </p>
+          </div>
+        </section>
+        <section id="ranking-panel" class="mine-panel" hidden>
+          <button class="back-link" data-mine-back>← 我的</button>
+          <div class="section-heading">
+            <h1>声望总榜</h1>
+            <button id="refresh-ranking" class="secondary">刷新</button>
+          </div>
+          <p class="quiet">累计声望转换为声望指数参与排名。</p>
+          <p id="rank-sync-status" class="quiet"></p>
+          <div id="my-rank" class="my-rank"></div>
+          <div id="rank-list" class="rank-list" role="status"></div>
+        </section>
+        <section id="settings-panel" class="mine-panel" hidden>
+          <button class="back-link" data-mine-back>← 我的</button>
+          <h1>设置</h1>
+          <div class="settings-card">
+            <label
+              ><span
+                ><strong>快速流程</strong
+                ><small
+                  >进入工作台后，可一键鉴定；结果仍由购买时确定。</small
+                ></span
+              ><input id="setting-quick" type="checkbox" /></label
+            ><label
+              ><span
+                ><strong>稀有发现音效</strong
+                ><small>设备允许时播放，可随时关闭。</small></span
+              ><input id="setting-sound" type="checkbox"
+            /></label>
+          </div>
+          <div class="plain-card">
+            <h2>收藏装饰</h2>
+            <p id="cosmetic-description" class="quiet">
+              完成成就，收录称号、展台背景与档案印章。
+            </p>
+            <div id="stamp-list" class="stamp-list"></div>
+          </div>
+        </section>
+      </section>
+    </main>
+    <nav id="main-nav" class="main-nav" aria-label="主导航">
+      <button data-view="home" aria-current="page" class="active">寻宝</button
+      ><button data-view="cabinet">
+        藏柜<span id="collection-count">0 件持有</span></button
+      ><button data-view="achievements">
+        成就<span id="achievement-count"></span></button
+      ><button data-view="mine">我的</button>
     </nav>
-    <section id="explore-view" class="view">
-      <div class="section-heading"><h1>发现下一件珍藏</h1><button class="text-button" id="probability-button">物品概率 ↗</button></div>
-      <nav id="stages" class="stages" aria-label="收藏区域"></nav>
-      <div class="explore-layout">
-        <section class="discovery" id="discovery" aria-label="开箱工作台">
-          <div class="discovery-head"><span id="stage-label">街角旧物</span><span id="open-count">已鉴定 0 件</span></div>
+    <section id="workbench-view" class="workbench-view" hidden>
+      <header class="work-header">
+        <button id="work-back" class="back-link">← 暂存返回</button
+        ><span id="stage-label">街角旧物</span>
+      </header>
+      <div class="work-content">
+        <div class="work-copy">
+          <p class="eyebrow" id="step-label">拆开封条</p>
+          <h1 id="discovery-title">拉开封条，看看里面。</h1>
+          <p id="discovery-description">左右拉动封条，也可以使用下方按钮。</p>
+        </div>
+        <div class="discovery" id="discovery">
           <div id="workbench" class="workbench">
-            <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
-            <button class="chest-button" id="chest-button" disabled aria-label="触摸箱子开始互动"><img src="./assets/chest.png" alt="系着布带与蜡封的木质收藏箱" draggable="false"></button>
-            <div id="seal-strip" class="seal-strip" hidden aria-hidden="true"><span>← 拉开封条 →</span></div>
-            <div id="discovered-art" class="item-art discovered-art" hidden role="img"></div>
-            <canvas id="dust-canvas" class="dust-canvas" width="260" height="260" hidden aria-hidden="true"></canvas>
+            <div class="orbit"></div>
+            <button
+              id="chest-button"
+              class="chest-button"
+              aria-label="触摸收藏箱"
+            >
+              <img
+                src="./assets/chest.png"
+                alt="保存着这次发现的收藏箱"
+                draggable="false"
+              />
+            </button>
+            <div id="seal-strip" class="seal-strip" aria-hidden="true">
+              ← 拉开封条 →
+            </div>
+            <div class="object-frame" id="object-frame" hidden>
+              <div
+                id="discovered-art"
+                class="item-art discovered-art"
+                role="img"
+              ></div>
+              <canvas
+                id="dust-canvas"
+                width="260"
+                height="260"
+                aria-hidden="true"
+              ></canvas>
+              <div id="paper-sleeve" class="paper-sleeve" hidden>
+                <span>收藏档案</span><strong>拉下纸套 ↓</strong>
+              </div>
+              <span
+                id="clue-point"
+                class="clue-point"
+                hidden
+                aria-hidden="true"
+              ></span>
+            </div>
             <span id="rarity" class="rarity" hidden></span>
           </div>
-          <div id="interaction-feedback" class="interaction-feedback" hidden><span id="interaction-label">拉开封条</span><div id="interaction-meter" class="interaction-meter" role="progressbar" aria-label="互动进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="interaction-fill"></span></div></div>
-          <div class="discovery-copy"><p id="step-label" class="eyebrow">封存的故事</p><h2 id="discovery-title">今天，会遇见什么？</h2><p id="discovery-description">挑选一箱旧物，让好奇心带你发现。</p></div>
-          <div id="reward-stats" class="reward-stats" hidden><div><span>藏品估价</span><strong id="reward-value"></strong><small>金币</small></div><div><span>发现声望</span><strong id="reward-reputation"></strong><small>声望</small></div></div>
-          <div class="actions" id="actions"><button class="primary" id="buy-button" disabled>正在准备…</button></div>
-          <p class="action-hint" id="action-hint">每箱一件 · 概率公开</p>
-        </section>
-        <aside class="sidebar">
-          <section class="progress-card"><p class="eyebrow">收藏家成长</p><h2 id="collector-title">初来乍到</h2><p id="unlock-description"></p><div class="progress-track"><span id="progress-fill"></span></div><p class="quiet" id="unlock-reward"></p></section>
-          <section class="commission-card"><div><h3>整理仓库</h3><p>为下一次寻宝攒点金币。</p></div><button id="commission-button" class="secondary" disabled>领取整理委托</button><p class="quiet" id="commission-hint">每 60 秒可完成一次</p></section>
-          <section class="recent-card"><div class="card-heading"><h3>最近发现</h3><span id="recent-total"></span></div><div id="recent-items" class="recent-items"></div></section>
-        </aside>
+          <p id="clue-feedback" class="clue-feedback" role="status" hidden></p>
+          <div id="cleaning-feedback" class="cleaning-feedback" hidden>
+            <span></span><span></span><span></span
+            ><small id="cleaning-label">正在慢慢露出轮廓</small>
+          </div>
+        </div>
+        <div id="result-content" hidden>
+          <button id="result-meaning" class="result-meaning"></button>
+          <div id="reward-stats" class="reward-stats">
+            <div>
+              <small>出售价值 · 金币</small><strong id="reward-value"></strong>
+            </div>
+            <div>
+              <small>本次声望</small><strong id="reward-reputation"></strong>
+            </div>
+          </div>
+          <button id="result-details" class="text-button">
+            查看详细档案与本箱价差 ↗
+          </button>
+        </div>
+        <div id="receipt-content" class="receipt-content" hidden></div>
+        <div id="actions" class="actions"></div>
+        <p id="action-hint" class="quiet work-hint"></p>
       </div>
     </section>
-    <section id="collection-view" class="view" hidden>
-      <div class="section-heading"><div><h1>我的收藏图鉴</h1><p class="quiet" id="collection-summary">48 件藏品，等你发现。</p></div></div>
-      <div class="collection-toolbar">
-        <div class="collection-tabs" role="group" aria-label="藏品状态"><button data-stock-filter="all" class="selected" aria-pressed="true">全部藏品</button><button data-stock-filter="found" aria-pressed="false">已发现</button><button data-stock-filter="stock" aria-pressed="false">可出售</button></div>
-        <div class="collection-selects"><label>区域<select id="filter-stage"><option value="all">全部区域</option></select></label><label>品级<select id="filter-rarity"><option value="all">全部品级</option><option value="寻常">寻常</option><option value="精选">精选</option><option value="珍藏">珍藏</option><option value="hidden">隐藏与典藏</option></select></label></div>
+    <div id="dialog-overlay" class="dialog-overlay" hidden></div>
+    <dialog id="detail-dialog" aria-modal="true" aria-labelledby="sheet-title">
+      <div id="sheet-handle" class="sheet-handle" aria-hidden="true">
+        <span></span>
       </div>
-      <div id="collection-grid" class="collection-grid"></div>
-      <div id="collection-empty" class="collection-empty" hidden><span aria-hidden="true">藏</span><h2 id="empty-title">还没有符合条件的藏品</h2><p id="empty-description">换个筛选条件，再看看其他珍藏。</p><button id="clear-filters" class="secondary">查看全部藏品</button></div>
-    </section>
-    <section id="ranking-view" class="view" hidden><div class="section-heading"><h1>藏家声望总榜</h1><button class="secondary" id="refresh-ranking">刷新榜单</button></div><p class="quiet">按累计声望对应的声望指数排名。</p><p id="rank-sync-status" class="quiet"></p><div id="my-rank" class="my-rank"></div><div id="rank-list" class="rank-list" role="status"></div></section>
-    <section id="account-view" class="view" hidden>
-      <div class="section-heading"><h1>账号云档</h1></div>
-      <div class="account-card"><h2 id="cloud-title">收藏档案</h2><p id="cloud-status" role="status"></p><p>每次操作先保存到本机，游玩时约每分钟备份到当前小红书账号。换设备前可手动备份。</p><div class="actions"><button class="primary" id="backup-cloud">备份当前进度</button><button class="secondary" id="check-cloud">核对云档</button><button class="secondary" id="restore-cloud">读取账号云档</button></div><p class="quiet">请在一台设备上继续游玩。读取账号云档时，会先保留当前本机档案的恢复备份。</p></div>
-    </section>
-  </main>
-  <footer>藏家仓库 · 测试版 0.3.0 <span>所有价值均为游戏金币</span></footer>
-  <div id="dialog-overlay" class="dialog-overlay" hidden></div>
-  <dialog id="detail-dialog" aria-modal="true" aria-labelledby="sheet-title"><div class="sheet-handle" id="sheet-handle" aria-hidden="true"><span></span></div><button class="dialog-close" id="close-dialog" aria-label="关闭">×</button><div id="dialog-body"></div></dialog>
-  <div class="toast" id="toast" role="status" hidden></div>
-  <script src="./catalog.js"></script><script src="./engine.js"></script><script src="./cloud.js"></script><script src="./platform.js"></script><script src="./app.js"></script>
-</body>
+      <button id="close-dialog" class="dialog-close" aria-label="关闭">
+        ×
+      </button>
+      <div id="dialog-body"></div>
+    </dialog>
+    <div id="toast" class="toast" role="status" hidden></div>
+    <script src="./catalog.js"></script>
+    <script src="./engine.js"></script>
+    <script src="./cloud.js"></script>
+    <script src="./platform.js"></script>
+    <script src="./app.js"></script>
+  </body>
 </html>

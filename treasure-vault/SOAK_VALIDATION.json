@@ -1,0 +1,261 @@
+{
+  "passed": true,
+  "mode": "真实墙钟时间的自动浏览器试玩；未经人工玩家评测",
+  "elapsedSeconds": 600.004,
+  "boxes": 34,
+  "manualOperations": 9,
+  "resumeChecks": 7,
+  "clicks": 226,
+  "averageClicksPerBox": 6.647058823529412,
+  "finalCoins": 6400,
+  "finalReputation": 550,
+  "discoveredKinds": 6,
+  "themeComplete": true,
+  "errors": [],
+  "events": [
+    {
+      "box": 1,
+      "elapsedSeconds": 1,
+      "item": "item-1-2",
+      "meaning": "旧日生活三件套新增一件 · 1/3 ↗",
+      "coins": 14000
+    },
+    {
+      "box": 2,
+      "elapsedSeconds": 19,
+      "item": "item-1-2",
+      "meaning": "重复发现 · 当前持有 2 件，可留一件陈列或出售多余",
+      "coins": 13800
+    },
+    {
+      "box": 3,
+      "elapsedSeconds": 37,
+      "item": "item-1-3",
+      "meaning": "旧日生活三件套新增一件 · 2/3 ↗",
+      "coins": 12800
+    },
+    {
+      "box": 4,
+      "elapsedSeconds": 55,
+      "item": "item-1-1",
+      "meaning": "旧日生活三件套已集齐 ↗",
+      "coins": 11800
+    },
+    {
+      "box": 5,
+      "elapsedSeconds": 74,
+      "item": "item-1-1",
+      "meaning": "重复发现 · 当前持有 2 件，可留一件陈列或出售多余",
+      "coins": 11300
+    },
+    {
+      "box": 6,
+      "elapsedSeconds": 92,
+      "item": "item-1-1",
+      "meaning": "重复发现 · 当前持有 2 件，可留一件陈列或出售多余",
+      "coins": 10800
+    },
+    {
+      "box": 7,
+      "elapsedSeconds": 110,
+      "item": "item-1-2",
+      "meaning": "重复发现 · 当前持有 2 件，可留一件陈列或出售多余",
+      "coins": 10600
+    },
+    {
+      "box": 8,
+      "elapsedSeconds": 128,
+      "item": "item-1-1",
+      "meaning": "重复发现 · 当前持有 2 件，可留一件陈列或出售多余",
+      "coins": 10100
+    },
+    {
+      "box": 9,
+      "elapsedSeconds": 146,
+      "item": "item-1-2",
+      "meaning": "重复发现 · 当前持有 2 件，可留一件陈列或出售多余",
+      "coins": 9900
+    },
+    {
+      "box": 10,
+      "elapsedSeconds": 165,
+      "item": "item-1-1",
+      "meaning": "重复发现 · 当前持有 2 件，可留一件陈列或出售多余",
+      "coins": 9400
+    },
+    {
+      "box": 11,
+      "elapsedSeconds": 183,
+      "item": "item-1-3",
+      "meaning": "重复发现 · 当前持有 2 件，可留一件陈列或出售多余",
+      "coins": 9300
+    },
+    {
+      "box": 12,
+      "elapsedSeconds": 201,
+      "item": "item-1-3",
+      "meaning": "重复发现 · 当前持有 2 件，可留一件陈列或出售多余",
+      "coins": 9200
+    },
+    {
+      "box": 13,
+      "elapsedSeconds": 219,
+      "item": "item-1-2",
+      "meaning": "重复发现 · 当前持有 2 件，可留一件陈列或出售多余",
+      "coins": 9000
+    },
+    {
+      "box": 14,
+      "elapsedSeconds": 237,
+      "item": "item-1-5",
+      "meaning": "首次发现，已加入全部图鉴",
+      "coins": 8000
+    },
+    {
+      "box": 15,
+      "elapsedSeconds": 255,
+      "item": "item-1-5",
+      "meaning": "重复发现 · 当前持有 2 件，可留一件陈列或出售多余",
+      "coins": 8800
+    },
+    {
+      "box": 16,
+      "elapsedSeconds": 273,
+      "item": "item-1-2",
+      "meaning": "重复发现 · 当前持有 2 件，可留一件陈列或出售多余",
+      "coins": 8600
+    },
+    {
+      "box": 17,
+      "elapsedSeconds": 292,
+      "item": "item-1-2",
+      "meaning": "重复发现 · 当前持有 2 件，可留一件陈列或出售多余",
+      "coins": 8400
+    },
+    {
+      "box": 18,
+      "elapsedSeconds": 310,
+      "item": "item-1-1",
+      "meaning": "重复发现 · 当前持有 2 件，可留一件陈列或出售多余",
+      "coins": 7900
+    },
+    {
+      "box": 19,
+      "elapsedSeconds": 328,
+      "item": "item-1-3",
+      "meaning": "重复发现 · 当前持有 2 件，可留一件陈列或出售多余",
+      "coins": 7800
+    },
+    {
+      "box": 20,
+      "elapsedSeconds": 346,
+      "item": "item-1-3",
+      "meaning": "重复发现 · 当前持有 2 件，可留一件陈列或出售多余",
+      "coins": 7700
+    },
+    {
+      "box": 21,
+      "elapsedSeconds": 364,
+      "item": "item-1-2",
+      "meaning": "重复发现 · 当前持有 2 件，可留一件陈列或出售多余",
+      "coins": 7500
+    },
+    {
+      "box": 22,
+      "elapsedSeconds": 383,
+      "item": "item-1-6",
+      "meaning": "午后发条时光已集齐 ↗",
+      "coins": 6500
+    },
+    {
+      "box": 23,
+      "elapsedSeconds": 401,
+      "item": "item-1-4",
+      "meaning": "首次发现，已加入全部图鉴",
+      "coins": 5500
+    },
+    {
+      "box": 24,
+      "elapsedSeconds": 419,
+      "item": "item-1-1",
+      "meaning": "重复发现 · 当前持有 2 件，可留一件陈列或出售多余",
+      "coins": 5000
+    },
+    {
+      "box": 25,
+      "elapsedSeconds": 437,
+      "item": "item-1-5",
+      "meaning": "重复发现 · 当前持有 2 件，可留一件陈列或出售多余",
+      "coins": 5800
+    },
+    {
+      "box": 26,
+      "elapsedSeconds": 455,
+      "item": "item-1-3",
+      "meaning": "重复发现 · 当前持有 2 件，可留一件陈列或出售多余",
+      "coins": 5700
+    },
+    {
+      "box": 27,
+      "elapsedSeconds": 473,
+      "item": "item-1-1",
+      "meaning": "重复发现 · 当前持有 2 件，可留一件陈列或出售多余",
+      "coins": 5200
+    },
+    {
+      "box": 28,
+      "elapsedSeconds": 491,
+      "item": "item-1-3",
+      "meaning": "重复发现 · 当前持有 2 件，可留一件陈列或出售多余",
+      "coins": 5100
+    },
+    {
+      "box": 29,
+      "elapsedSeconds": 509,
+      "item": "item-1-3",
+      "meaning": "重复发现 · 当前持有 2 件，可留一件陈列或出售多余",
+      "coins": 5000
+    },
+    {
+      "box": 30,
+      "elapsedSeconds": 527,
+      "item": "item-1-2",
+      "meaning": "重复发现 · 当前持有 2 件，可留一件陈列或出售多余",
+      "coins": 4800
+    },
+    {
+      "box": 31,
+      "elapsedSeconds": 545,
+      "item": "item-1-5",
+      "meaning": "重复发现 · 当前持有 2 件，可留一件陈列或出售多余",
+      "coins": 5600
+    },
+    {
+      "box": 32,
+      "elapsedSeconds": 564,
+      "item": "item-1-5",
+      "meaning": "重复发现 · 当前持有 2 件，可留一件陈列或出售多余",
+      "coins": 6400
+    },
+    {
+      "box": 33,
+      "elapsedSeconds": 582,
+      "item": "item-1-3",
+      "meaning": "重复发现 · 当前持有 2 件，可留一件陈列或出售多余",
+      "coins": 6300
+    },
+    {
+      "box": 34,
+      "elapsedSeconds": 600,
+      "item": "item-1-4",
+      "meaning": "重复发现 · 当前持有 2 件，可留一件陈列或出售多余",
+      "coins": 6400
+    }
+  ],
+  "observations": [
+    "操作路径覆盖购买、实际手势、快速鉴定、去向确认、回执、主题、成就、账号存档入口和刷新续箱。",
+    "普通物品可增加历史主题进度；重复物品出售回收金币，仍保留图鉴。",
+    "熟练后的快速流程仍需购买、鉴定、去向、继续四次点击；手动流程额外需要拆封与手势。",
+    "脚本按预定策略操作，不能据此判断真实玩家是否理解目标、感到有趣或愿意继续。"
+  ]
+}

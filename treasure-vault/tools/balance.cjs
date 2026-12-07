@@ -16,7 +16,7 @@ vm.runInContext(
 const catalog = context.TreasureCatalog;
 const engine = context.TreasureEngine;
 const lines = [
-  "# 首版物品与概率表",
+  "# 物品与概率配置表 · 0.4.0",
   "",
   "由 `build/catalog.js` 生成。修改配置后运行 `node tools/balance.cjs`。",
   "",
@@ -59,7 +59,7 @@ for (const stage of catalog.stages) {
   lines.push(
     `## ${stage.name}`,
     "",
-    `箱价 ${stage.cost.toLocaleString("en-US")}。解锁需累计鉴定 ${stage.requiredOpens} 件、声望 ${stage.requiredReputation}，两个条件同时满足。首次解锁补给 ${stage.unlockCoins.toLocaleString("en-US")} 金币。`,
+    `箱价 ${stage.cost.toLocaleString("en-US")}。${engine.isPlayable(stage.id) ? "本轮已开放。" : "本轮仅图鉴预览，后续开放。"} 配置解锁需累计鉴定 ${stage.requiredOpens} 件、声望 ${stage.requiredReputation}，两个条件同时满足。首次解锁补给 ${stage.unlockCoins.toLocaleString("en-US")} 金币。`,
     "",
     "| 物品 | 品级 | 概率 | 出售价 | 声望 | 外观与辨认特征 |",
     "| --- | --- | --- | --- | --- | --- |",
@@ -113,7 +113,9 @@ let unlucky = engine.initialState();
 let unluckyClock = 0;
 for (let draw = 0; draw < 300; draw += 1) {
   const stage = catalog.stages
-    .filter((entry) => engine.unlocked(unlucky, entry))
+    .filter(
+      (entry) => engine.isPlayable(entry.id) && engine.unlocked(unlucky, entry),
+    )
     .pop();
   if (unlucky.coins < stage.cost) {
     unluckyClock = Math.max(unluckyClock, unlucky.commissionReadyAt);
@@ -125,8 +127,8 @@ for (let draw = 0; draw < 300; draw += 1) {
   unlucky = engine.settle(unlucky, true);
 }
 assert.ok(
-  engine.unlocked(unlucky, catalog.stages[5]),
-  "持续最低结果也可推进至最终区域",
+  unlucky.openCount === 300 && unlucky.coins >= 0,
+  "持续最低结果也能借助公共补给持续游玩首区",
 );
 
 let randomState = 20261206;
@@ -139,10 +141,14 @@ const simulations = [];
 for (let player = 0; player < players; player += 1) {
   let progress = engine.initialState();
   const unlocks = {};
+  let themeAt = null;
   let now = 0;
   for (let draw = 0; draw < 300; draw += 1) {
     const stage = catalog.stages
-      .filter((entry) => engine.unlocked(progress, entry))
+      .filter(
+        (entry) =>
+          engine.isPlayable(entry.id) && engine.unlocked(progress, entry),
+      )
       .pop();
     if (progress.coins < stage.cost) {
       now = Math.max(now, progress.commissionReadyAt);
@@ -152,7 +158,13 @@ for (let player = 0; player < players; player += 1) {
     progress = engine.purchase(progress, stage.id, roll);
     progress = engine.unseal(progress);
     progress = engine.appraise(progress);
-    progress = engine.settle(progress, true);
+    const currentItem = progress.pending.itemId;
+    progress = engine.settle(
+      progress,
+      progress.inventory[currentItem].stock > 1,
+    );
+    if (themeAt === null && engine.themeStatus(progress, "daily-trio").complete)
+      themeAt = progress.openCount;
     assert.equal(engine.validate(progress), true);
     for (const next of catalog.stages) {
       if (engine.unlocked(progress, next) && unlocks[next.id] === undefined)
@@ -165,6 +177,7 @@ for (let player = 0; player < players; player += 1) {
     commissions: progress.commissionCount,
     coins: progress.coins,
     reputation: progress.reputation,
+    themeAt,
   });
 }
 
@@ -178,20 +191,30 @@ const result = {
   drawsPerPlayer: 300,
   exactRandomBucketsChecked: 60000,
   policy:
-    "始终选择最高解锁区域，立即出售，资金不足时使用免费委托；委托按冷却推进模拟时钟。",
+    "只购买本轮开放的街角旧物；每种留一件，其余立即出售；资金不足使用公共免费补给，按冷却推进模拟时钟。",
   stages: metrics,
-  unlocks: catalog.stages.map((stage) => {
-    const openings = simulations
-      .map((player) => player.unlocks[stage.id])
-      .filter((value) => value !== undefined);
-    return {
-      stage: stage.name,
-      reached: openings.length,
-      p10: quantile(openings, 0.1),
-      median: quantile(openings, 0.5),
-      p90: quantile(openings, 0.9),
-    };
-  }),
+  playableStageIds: catalog.playableStageIds,
+  historicalThemeCompletion: {
+    players: simulations.filter((player) => player.themeAt !== null).length,
+    by10: simulations.filter(
+      (player) => player.themeAt !== null && player.themeAt <= 10,
+    ).length,
+    by20: simulations.filter(
+      (player) => player.themeAt !== null && player.themeAt <= 20,
+    ).length,
+    medianBoxes: quantile(
+      simulations
+        .filter((player) => player.themeAt !== null)
+        .map((player) => player.themeAt),
+      0.5,
+    ),
+    p90Boxes: quantile(
+      simulations
+        .filter((player) => player.themeAt !== null)
+        .map((player) => player.themeAt),
+      0.9,
+    ),
+  },
   commissionMedian: quantile(
     simulations.map((player) => player.commissions),
     0.5,

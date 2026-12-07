@@ -3,7 +3,7 @@
   "players": 1000,
   "drawsPerPlayer": 300,
   "exactRandomBucketsChecked": 60000,
-  "policy": "始终选择最高解锁区域，立即出售，资金不足时使用免费委托；委托按冷却推进模拟时钟。",
+  "policy": "只购买本轮开放的街角旧物；每种留一件，其余立即出售；资金不足使用公共免费补给，按冷却推进模拟时钟。",
   "stages": [
     {
       "stage": "街角旧物",
@@ -54,50 +54,16 @@
       "profitChancePercent": 25
     }
   ],
-  "unlocks": [
-    {
-      "stage": "街角旧物",
-      "reached": 1000,
-      "p10": 1,
-      "median": 1,
-      "p90": 1
-    },
-    {
-      "stage": "光影档案",
-      "reached": 1000,
-      "p10": 15,
-      "median": 15,
-      "p90": 15
-    },
-    {
-      "stage": "音乐密室",
-      "reached": 1000,
-      "p10": 40,
-      "median": 40,
-      "p90": 40
-    },
-    {
-      "stage": "艺术藏室",
-      "reached": 1000,
-      "p10": 80,
-      "median": 80,
-      "p90": 80
-    },
-    {
-      "stage": "宝石秘库",
-      "reached": 1000,
-      "p10": 140,
-      "median": 140,
-      "p90": 140
-    },
-    {
-      "stage": "星际珍藏",
-      "reached": 1000,
-      "p10": 220,
-      "median": 220,
-      "p90": 220
-    }
+  "playableStageIds": [
+    "stage-1"
   ],
-  "commissionMedian": 4,
-  "commissionP90": 8
+  "historicalThemeCompletion": {
+    "players": 1000,
+    "by10": 816,
+    "by20": 981,
+    "medianBoxes": 7,
+    "p90Boxes": 13
+  },
+  "commissionMedian": 10,
+  "commissionP90": 15
 }

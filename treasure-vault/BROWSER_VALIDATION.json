@@ -1,16 +1,355 @@
 {
-  "checks": 57,
   "passed": true,
+  "checks": 84,
   "browser": "Chromium headless",
   "realHostValidated": false,
-  "scope": "browser UI plus explicitly mocked miniTool calls",
+  "scope": "四栏目、实际触摸、连续十箱、迁移及显式模拟miniTool宿主",
+  "cases": [
+    {
+      "name": "稳定的四个主栏目",
+      "passed": true
+    },
+    {
+      "name": "首页金币、区域与单一目标清楚",
+      "passed": true
+    },
+    {
+      "name": "区域面板列出六区及后续说明",
+      "passed": true
+    },
+    {
+      "name": "区域概率列全八种物品",
+      "passed": true
+    },
+    {
+      "name": "我的藏品不显示零库存",
+      "passed": true
+    },
+    {
+      "name": "全部图鉴展示48种",
+      "passed": true
+    },
+    {
+      "name": "图鉴区域筛选",
+      "passed": true
+    },
+    {
+      "name": "持有与图鉴筛选独立",
+      "passed": true
+    },
+    {
+      "name": "子栏目记住筛选",
+      "passed": true
+    },
+    {
+      "name": "栏目返回恢复浏览位置",
+      "passed": true
+    },
+    {
+      "name": "工作台收起全局导航与信息",
+      "passed": true
+    },
+    {
+      "name": "购买时保存抽取及扣款",
+      "passed": true
+    },
+    {
+      "name": "暂存与刷新恢复同一箱且不重扣",
+      "passed": true
+    },
+    {
+      "name": "真实触摸产生柔边连续擦痕",
+      "passed": true
+    },
+    {
+      "name": "清理遮罩取消和刷新后保留",
+      "passed": true
+    },
+    {
+      "name": "擦拭发现真实细节后完成互动成就",
+      "passed": true
+    },
+    {
+      "name": "结果先展示普通物品的目标用途",
+      "passed": true
+    },
+    {
+      "name": "鉴定结果刷新不重复结算声望",
+      "passed": true
+    },
+    {
+      "name": "第1箱去向只结算一次",
+      "passed": true
+    },
+    {
+      "name": "处理后刷新恢复进展回执",
+      "passed": true
+    },
+    {
+      "name": "继续寻宝不会自动购买第2箱",
+      "passed": true
+    },
+    {
+      "name": "第2箱去向只结算一次",
+      "passed": true
+    },
+    {
+      "name": "继续寻宝不会自动购买第3箱",
+      "passed": true
+    },
+    {
+      "name": "纸套触摸进度可恢复",
+      "passed": true
+    },
+    {
+      "name": "真实纸套手势与擦拭分别记录",
+      "passed": true
+    },
+    {
+      "name": "第三件普通物品反馈主题完成",
+      "passed": true
+    },
+    {
+      "name": "第3箱去向只结算一次",
+      "passed": true
+    },
+    {
+      "name": "继续寻宝不会自动购买第4箱",
+      "passed": true
+    },
+    {
+      "name": "第4箱去向只结算一次",
+      "passed": true
+    },
+    {
+      "name": "继续寻宝不会自动购买第5箱",
+      "passed": true
+    },
+    {
+      "name": "第5箱去向只结算一次",
+      "passed": true
+    },
+    {
+      "name": "继续寻宝不会自动购买第6箱",
+      "passed": true
+    },
+    {
+      "name": "第6箱去向只结算一次",
+      "passed": true
+    },
+    {
+      "name": "继续寻宝不会自动购买第7箱",
+      "passed": true
+    },
+    {
+      "name": "第7箱去向只结算一次",
+      "passed": true
+    },
+    {
+      "name": "继续寻宝不会自动购买第8箱",
+      "passed": true
+    },
+    {
+      "name": "第8箱去向只结算一次",
+      "passed": true
+    },
+    {
+      "name": "继续寻宝不会自动购买第9箱",
+      "passed": true
+    },
+    {
+      "name": "第9箱去向只结算一次",
+      "passed": true
+    },
+    {
+      "name": "继续寻宝不会自动购买第10箱",
+      "passed": true
+    },
+    {
+      "name": "第10箱去向只结算一次",
+      "passed": true
+    },
+    {
+      "name": "继续寻宝不会自动购买第11箱",
+      "passed": true
+    },
+    {
+      "name": "连续十次完整开箱",
+      "passed": true
+    },
+    {
+      "name": "实物主题展台完整布置",
+      "passed": true
+    },
+    {
+      "name": "批量出售确认展示剩余与收益",
+      "passed": true
+    },
+    {
+      "name": "批量出售保留保护件和陈列件",
+      "passed": true
+    },
+    {
+      "name": "保护末件不可单独出售",
+      "passed": true
+    },
+    {
+      "name": "出售展品前有展位影响提示",
+      "passed": true
+    },
+    {
+      "name": "出售末件从我的藏品移除",
+      "passed": true
+    },
+    {
+      "name": "售罄物品保留历史发现",
+      "passed": true
+    },
+    {
+      "name": "展台出现空位，历史主题保持集齐",
+      "passed": true
+    },
+    {
+      "name": "称号奖励不改变金币与声望",
+      "passed": true
+    },
+    {
+      "name": "成就奖励收录一次",
+      "passed": true
+    },
+    {
+      "name": "优先展示本轮可以推进的成就",
+      "passed": true
+    },
+    {
+      "name": "浏览器显示真实不可用榜单状态",
+      "passed": true
+    },
+    {
+      "name": "补给遵守60秒冷却",
+      "passed": true
+    },
+    {
+      "name": "栏目和快速设置刷新保留",
+      "passed": true
+    },
+    {
+      "name": "320像素首页无横向溢出",
+      "passed": true
+    },
+    {
+      "name": "320像素图鉴无横向溢出",
+      "passed": true
+    },
+    {
+      "name": "旧档依据历史发现补算主题与成就",
+      "passed": true
+    },
+    {
+      "name": "旧档补算不改变财务",
+      "passed": true
+    },
+    {
+      "name": "封条短拖取消复位",
+      "passed": true
+    },
+    {
+      "name": "封条足量手势完成拆封",
+      "passed": true
+    },
+    {
+      "name": "典藏隐藏首次档案和独立品级表现",
+      "passed": true
+    },
+    {
+      "name": "减少动态效果适用于典藏揭晓",
+      "passed": true
+    },
+    {
+      "name": "价差移入结果详细资料",
+      "passed": true
+    },
+    {
+      "name": "详情拖动取消回弹",
+      "passed": true
+    },
+    {
+      "name": "详情关闭返回触发入口焦点",
+      "passed": true
+    },
+    {
+      "name": "金币不足直接进入补给",
+      "passed": true
+    },
+    {
+      "name": "结果页出售自动补位藏品也需明确确认",
+      "passed": true
+    },
+    {
+      "name": "确认展位影响后可完成结果出售",
+      "passed": true
+    },
+    {
+      "name": "支持宿主开启排行榜入口",
+      "passed": true
+    },
+    {
+      "name": "本人名次显示平台真实状态",
+      "passed": true
+    },
+    {
+      "name": "原生保存和榜单提交参数",
+      "passed": true
+    },
+    {
+      "name": "未授权榜单正确降级",
+      "passed": true
+    },
+    {
+      "name": "未知宿主版本使用明示内存模式",
+      "passed": true
+    },
+    {
+      "name": "保存结果未知冻结交易",
+      "passed": true
+    },
+    {
+      "name": "账号备份保留购买后的准确箱子",
+      "passed": true
+    },
+    {
+      "name": "新设备从账号云档恢复未完成箱",
+      "passed": true
+    },
+    {
+      "name": "云档冲突禁止自动覆盖",
+      "passed": true
+    },
+    {
+      "name": "恢复前保留本机备份",
+      "passed": true
+    },
+    {
+      "name": "无原生dialog的降级打开",
+      "passed": true
+    },
+    {
+      "name": "降级面板可关闭",
+      "passed": true
+    },
+    {
+      "name": "没有未处理页面异常",
+      "passed": true
+    }
+  ],
   "screenshots": [
-    "previews/desktop.png",
-    "previews/mobile.png",
-    "previews/discovery.png",
+    "previews/home.png",
+    "previews/work-sealed.png",
     "previews/wiping.png",
-    "previews/hidden-result.png",
-    "previews/collection.png",
-    "previews/item-detail.png"
+    "previews/sleeve.png",
+    "previews/result.png",
+    "previews/themes.png",
+    "previews/achievements.png",
+    "previews/desktop.png"
   ]
 }
